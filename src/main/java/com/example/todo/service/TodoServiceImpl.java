@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.todo.exception.TodoNotFoundException;
 import com.example.todo.model.Todo;
+import com.example.todo.model.User;
 import com.example.todo.repository.TodoRepository;
 
 @Service
@@ -18,24 +19,25 @@ public class TodoServiceImpl implements TodoService {
     }
 
     @Override
-    public List<Todo> getAll() {
-        return todoRepository.findAll();
+    public List<Todo> getAll(User user) {
+        return todoRepository.findAllByUser(user);
     }
 
     @Override
-    public Todo getById(Long id) {
-        return todoRepository.findById(id)
-                .orElseThrow(() -> new TodoNotFoundException(id));
-    }
-
-    @Override
-    public Todo create(Todo todo) {
+    public Todo create(Todo todo, User user) {
+        todo.setUser(user);
         return todoRepository.save(todo);
     }
 
     @Override
-    public Todo update(Long id, Todo todo) {
-        Todo existing = todoRepository.findById(id)
+    public Todo getById(Long id, User user) {
+        return todoRepository.findByIdAndUser(id, user)
+                .orElseThrow(() -> new TodoNotFoundException(id));
+    }
+
+    @Override
+    public Todo update(Long id, Todo todo, User user) {
+        Todo existing = todoRepository.findByIdAndUser(id, user)
                 .orElseThrow(() -> new TodoNotFoundException(id));
         existing.setTitle(todo.getTitle());
         existing.setCompleted(todo.isCompleted());
@@ -43,10 +45,9 @@ public class TodoServiceImpl implements TodoService {
     }
 
     @Override
-    public void delete(Long id) {
-        if (!todoRepository.existsById(id)) {
-            throw new TodoNotFoundException(id);
-        }
-        todoRepository.deleteById(id);
+    public void delete(Long id, User user) {
+        Todo existing = todoRepository.findByIdAndUser(id, user)
+                .orElseThrow(() -> new TodoNotFoundException(id));
+        todoRepository.delete(existing);
     }
 }

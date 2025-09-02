@@ -5,8 +5,8 @@ import jakarta.validation.constraints.Size;
 
 public class UpdateTodoRequest {
 
-    @NotBlank(message = "Title cannot be blank")
-    @Size(min = 3, max = 100, message = "Title must be between 3 and 100 characters")
+    @NotBlank
+    @Size(min = 3, max = 100)
     private String title;
 
     private boolean completed;
@@ -19,7 +19,6 @@ public class UpdateTodoRequest {
         this.completed = completed;
     }
 
-    // Getters and setters
     public String getTitle() {
         return title;
     }

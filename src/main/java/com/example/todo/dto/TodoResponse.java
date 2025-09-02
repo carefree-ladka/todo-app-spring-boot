@@ -1,7 +1,6 @@
 package com.example.todo.dto;
 
 public class TodoResponse {
-
     private Long id;
     private String title;
     private boolean completed;
@@ -15,7 +14,6 @@ public class TodoResponse {
         this.completed = completed;
     }
 
-    // Getters and setters
     public Long getId() {
         return id;
     }
