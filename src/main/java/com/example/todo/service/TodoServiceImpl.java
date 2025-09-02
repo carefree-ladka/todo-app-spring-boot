@@ -11,39 +11,42 @@ import com.example.todo.repository.TodoRepository;
 @Service
 public class TodoServiceImpl implements TodoService {
 
-    private final TodoRepository repository;
+    private final TodoRepository todoRepository;
 
-    public TodoServiceImpl(TodoRepository repository) {
-        this.repository = repository;
+    public TodoServiceImpl(TodoRepository todoRepository) {
+        this.todoRepository = todoRepository;
     }
 
     @Override
     public List<Todo> getAll() {
-        return repository.findAll();
+        return todoRepository.findAll();
     }
 
     @Override
     public Todo getById(Long id) {
-        return repository.findById(id)
+        return todoRepository.findById(id)
                 .orElseThrow(() -> new TodoNotFoundException(id));
     }
 
     @Override
     public Todo create(Todo todo) {
-        return repository.save(todo);
+        return todoRepository.save(todo);
     }
 
     @Override
     public Todo update(Long id, Todo todo) {
-        Todo existing = getById(id);
+        Todo existing = todoRepository.findById(id)
+                .orElseThrow(() -> new TodoNotFoundException(id));
         existing.setTitle(todo.getTitle());
         existing.setCompleted(todo.isCompleted());
-        return repository.save(existing);
+        return todoRepository.save(existing);
     }
 
     @Override
     public void delete(Long id) {
-        Todo existing = getById(id);
-        repository.delete(existing);
+        if (!todoRepository.existsById(id)) {
+            throw new TodoNotFoundException(id);
+        }
+        todoRepository.deleteById(id);
     }
 }

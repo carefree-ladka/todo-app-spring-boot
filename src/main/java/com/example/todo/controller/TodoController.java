@@ -1,20 +1,13 @@
 package com.example.todo.controller;
 
-import java.net.URI;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import com.example.todo.dto.*;
+import com.example.todo.mapper.TodoMapper;
 import com.example.todo.model.Todo;
 import com.example.todo.service.TodoService;
 
@@ -25,32 +18,37 @@ import jakarta.validation.Valid;
 public class TodoController {
 
     private final TodoService todoService;
+    private final TodoMapper mapper;
 
-    public TodoController(TodoService todoService) {
+    public TodoController(TodoService todoService, TodoMapper mapper) {
         this.todoService = todoService;
+        this.mapper = mapper;
     }
 
     @GetMapping
-    public List<Todo> getAllTodos() {
-        return todoService.getAll();
+    public List<TodoResponse> getAllTodos() {
+        return todoService.getAll().stream()
+                .map(mapper::toResponse)
+                .collect(Collectors.toList());
     }
 
     @GetMapping("/{id}")
-    public Todo getTodoById(@PathVariable Long id) {
-        return todoService.getById(id);
+    public TodoResponse getTodoById(@PathVariable Long id) {
+        Todo todo = todoService.getById(id);
+        return mapper.toResponse(todo);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<Todo> createTodo(@Valid @RequestBody Todo todo) {
-        Todo saved = todoService.create(todo);
-        URI location = URI.create("/todos/" + saved.getId());
-        return ResponseEntity.created(location).body(saved);
+    public TodoResponse createTodo(@Valid @RequestBody CreateTodoRequest request) {
+        Todo todo = todoService.create(mapper.toEntity(request));
+        return mapper.toResponse(todo);
     }
 
     @PutMapping("/{id}")
-    public Todo updateTodo(@PathVariable Long id, @Valid @RequestBody Todo todo) {
-        return todoService.update(id, todo);
+    public TodoResponse updateTodo(@PathVariable Long id, @Valid @RequestBody UpdateTodoRequest request) {
+        Todo updated = todoService.update(id, mapper.toEntity(request, id));
+        return mapper.toResponse(updated);
     }
 
     @DeleteMapping("/{id}")
